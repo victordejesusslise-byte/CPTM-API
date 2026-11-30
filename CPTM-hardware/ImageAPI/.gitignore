@@ -1,0 +1,62 @@
+
+# ==========================================
+# CMAKE / NINJA - ARQUIVOS DE BUILD
+# ==========================================
+
+/out/
+/build/
+cmake-build-*/
+
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+build.ninja
+.ninja_deps
+.ninja_log
+
+# ==========================================
+# VCPKG - DEPENDENCIAS INSTALADAS
+# ==========================================
+
+/vcpkg_installed/
+
+# ==========================================
+# EXECUTAVEIS E BIBLIOTECAS COMPILADAS
+# ==========================================
+
+*.exe
+*.dll
+*.so
+*.dylib
+*.out
+*.lib
+*.a
+
+# ==========================================
+# ARQUIVOS OBJETO E DEBUG
+# ==========================================
+
+*.obj
+*.o
+*.pdb
+*.ilk
+*.exp
+
+# ==========================================
+# VISUAL STUDIO
+# ==========================================
+
+.vs/
+*.user
+*.suo
+*.VC.db
+*.VC.VC.opendb
+
+# ==========================================
+# LOGS E SISTEMA OPERACIONAL
+# ==========================================
+
+*.log
+.DS_Store
+Thumbs.db
