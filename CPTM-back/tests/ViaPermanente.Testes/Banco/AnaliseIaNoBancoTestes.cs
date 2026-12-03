@@ -24,7 +24,7 @@ public class AnaliseIaNoBancoTestes : IAsyncLifetime
     private readonly ViaPermanenteContext db = BancoDeTeste.Contexto();
     private readonly string fotos = Path.Combine(Path.GetTempPath(), "via-ia-fotos-" + Guid.NewGuid().ToString("N"));
     private readonly IaFalsa ia = new();
-    private static readonly byte[] Foto = [1, 2, 3];
+    private static readonly byte[] Foto = Helpers.FotoHelperTestes.JpegMinimo();
     private int idUsuario;
 
     public async Task InitializeAsync()
@@ -196,6 +196,20 @@ public class AnaliseIaNoBancoTestes : IAsyncLifetime
     [Fact]
     public async Task Extensao_invalida_e_recusada()
         => await Assert.ThrowsAsync<RegraDeNegocioException>(() => Servico().Analisar(Foto, ".gif", OrigemAnaliseIa.Arquivo, null, idUsuario));
+
+    [Fact]
+    public async Task Foto_cortada_e_recusada_antes_de_guardar_e_de_ir_a_ia()
+    {
+        // O celular mandou fotos deitadas sem o final do arquivo (2026-12-03): a IA respondia "não conseguiu ler".
+        var cortada = Helpers.FotoHelperTestes.JpegMinimo(comFim: false);
+
+        var erro = await Assert.ThrowsAsync<RegraDeNegocioException>(() => Servico().Analisar(cortada, ".jpg", OrigemAnaliseIa.Arquivo, null, idUsuario));
+
+        Assert.Contains("cortada", erro.Message);
+        Assert.Empty(ia.Pedidos);
+        Assert.Empty(db.Set<AnaliseIa>());
+        Assert.False(Directory.Exists(fotos));
+    }
 
     [Fact]
     public async Task Peca_que_nao_existe_e_recusada()

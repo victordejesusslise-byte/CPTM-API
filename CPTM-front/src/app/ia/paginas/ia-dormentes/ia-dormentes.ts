@@ -3,8 +3,9 @@ import { Component, DestroyRef, ElementRef, OnInit, computed, inject, input, sig
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Observable, of, switchMap } from 'rxjs';
+import { firstValueFrom, of } from 'rxjs';
 import { FORMULARIO } from '../../../compartilhado/ui';
+import { fotoCompleta } from '../../../compartilhado/utilitarios/foto';
 import { mensagemDeErro } from '../../../compartilhado/utilitarios/formato';
 import { NO_APP } from '../../../nucleo/ao-vivo/trabalho-da-noite';
 import { valorDe } from '../../../compartilhado/utilitarios/recurso';
@@ -14,6 +15,8 @@ import { AnaliseIaDormenteDto, AnaliseIaDto, Ia, NOMES_QUALIDADE, OrigemAnaliseI
 type Aba = 'analisar' | 'feitas';
 /** De quanto em quanto tempo a tela pergunta de novo por uma análise em processamento. */
 const PERGUNTA_DE_NOVO_MS = 5_000;
+/** O aviso quando o arquivo da foto veio sem o final (o servidor confere de novo e diz o mesmo). */
+const FOTO_CORTADA = 'A foto chegou cortada (faltou parte do arquivo). Escolha a foto de novo ou tire outra.';
 
 /**
  * Campo → IA dos dormentes (técnico, operador da via e supervisor): manda uma foto (câmera, arquivo ou exemplo) à IA pela nossa API e mostra
@@ -94,7 +97,7 @@ export class IaDormentes implements OnInit {
     tela.width = v.videoWidth;
     tela.height = v.videoHeight;
     tela.getContext('2d')!.drawImage(v, 0, 0);
-    tela.toBlob((foto) => { this.fecharCamera(); if (foto) this.enviar(foto, 'camera.jpg', 'Camera'); }, 'image/jpeg', 0.9);
+    tela.toBlob((foto) => { this.fecharCamera(); if (foto) void this.enviar(foto, 'camera.jpg', 'Camera'); }, 'image/jpeg', 0.9);
   }
 
   protected fecharCamera(): void {
@@ -109,24 +112,41 @@ export class IaDormentes implements OnInit {
     const entrada = e.target as HTMLInputElement;
     const foto = entrada.files?.[0];
     entrada.value = '';
-    if (foto) this.enviar(foto, foto.name, origem);
+    if (foto) void this.enviar(foto, foto.name, origem);
   }
 
   protected usarExemplo(nome: string): void {
-    this.ia.exemplo(nome).subscribe({ next: (foto) => this.enviar(foto, nome, 'Exemplo'), error: (e) => this.erro.set(mensagemDeErro(e)) });
+    this.ia.exemplo(nome).subscribe({ next: (foto) => void this.enviar(foto, nome, 'Exemplo'), error: (e) => this.erro.set(mensagemDeErro(e)) });
   }
 
-  /** Manda a foto: com o código da peça, busca o id antes; a resposta já vem concluída ou em processamento. */
-  protected enviar(foto: Blob, nome: string, origem: OrigemAnaliseIa): void {
-    this.enviando.set(true);
+  /**
+   * Manda a foto: antes confere se ela está inteira (o celular mandou fotos deitadas cortadas) e, com o código da peça, busca o id;
+   * a resposta já vem concluída ou em processamento.
+   */
+  protected async enviar(foto: Blob, nome: string, origem: OrigemAnaliseIa): Promise<void> {
     this.erro.set(null);
     this.pararDePerguntar();
+    // Foto cortada nem sobe: o aviso aparece na hora, dizendo o que aconteceu.
+    const inteira = await fotoCompleta(foto).catch(() => null);
+    if (inteira === null) return this.erro.set('Não consegui abrir a foto escolhida. Escolha de novo ou tire outra.');
+    if (!inteira) return this.erro.set(FOTO_CORTADA);
+    this.enviando.set(true);
     const codigo = this.codigoPeca().trim();
-    const peca: Observable<number | null> = codigo ? this.pecas.porCodigo(codigo).pipe(switchMap((p) => of(p.id))) : of(null);
-    peca.pipe(switchMap((idDormente) => this.ia.analisar(foto, nome, origem, idDormente))).subscribe({
-      next: (a) => this.mostrar(a, true),
-      error: (e) => { this.enviando.set(false); this.erro.set(codigo ? `${mensagemDeErro(e)} Confira o código da peça.` : mensagemDeErro(e)); },
-    });
+    let idDormente: number | null = null;
+    if (codigo) {
+      try {
+        idDormente = (await firstValueFrom(this.pecas.porCodigo(codigo))).id;
+      } catch {
+        this.enviando.set(false);
+        return this.erro.set(`Não achei a peça "${codigo}". Confira o código ou deixe o campo vazio.`);
+      }
+    }
+    try {
+      this.mostrar(await firstValueFrom(this.ia.analisar(foto, nome, origem, idDormente)), true);
+    } catch (e) {
+      this.enviando.set(false);
+      this.erro.set(mensagemDeErro(e));
+    }
   }
 
   /** "Ler de novo": volta para a fila e já tenta (para a foto que saiu da fila depois de 3 erros da IA). */

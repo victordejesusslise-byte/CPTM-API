@@ -25,7 +25,7 @@ public class IaDaApiTestes(ApiDeTeste api) : IClassFixture<ApiDeTeste>
     {
         var cliente = api.Cliente(Cargo.Tecnico);
 
-        var resposta = await cliente.PostAsync("/api/ia/analises", Formulario([1, 2, 3]));
+        var resposta = await cliente.PostAsync("/api/ia/analises", Formulario(Helpers.FotoHelperTestes.JpegMinimo()));
 
         Assert.Equal(HttpStatusCode.Created, resposta.StatusCode);
         using var json = JsonDocument.Parse(await resposta.Content.ReadAsStringAsync());
@@ -43,7 +43,7 @@ public class IaDaApiTestes(ApiDeTeste api) : IClassFixture<ApiDeTeste>
 
     [Fact]
     public async Task Especialista_nao_entra()
-        => Assert.Equal(HttpStatusCode.Forbidden, (await api.Cliente(Cargo.Especialista).PostAsync("/api/ia/analises", Formulario([1]))).StatusCode);
+        => Assert.Equal(HttpStatusCode.Forbidden, (await api.Cliente(Cargo.Especialista).PostAsync("/api/ia/analises", Formulario(Helpers.FotoHelperTestes.JpegMinimo()))).StatusCode);
 
     [Fact]
     public async Task Hc_fica_200_com_ia_degradada()
@@ -72,6 +72,15 @@ public class IaDaApiTestes(ApiDeTeste api) : IClassFixture<ApiDeTeste>
         Assert.Equal(HttpStatusCode.OK, (await cliente.GetAsync("/api/ia/exemplos/exemplo-1.jpg")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await cliente.GetAsync("/api/ia/exemplos/..%2F..%2Fappsettings.json")).StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, (await cliente.GetAsync("/api/ia/exemplos/..%5Cappsettings.json")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Foto_cortada_da_400_dizendo_que_veio_cortada()
+    {
+        var resposta = await api.Cliente(Cargo.Tecnico).PostAsync("/api/ia/analises", Formulario(Helpers.FotoHelperTestes.JpegMinimo(comFim: false)));
+
+        Assert.Equal(HttpStatusCode.BadRequest, resposta.StatusCode);
+        Assert.Contains("cortada", await resposta.Content.ReadAsStringAsync());
     }
 
     [Fact]

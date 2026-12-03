@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using ViaPermanente.Dominio.Comum;
+using ViaPermanente.Dominio.Helpers;
 using ViaPermanente.Dominio.Ia.Dtos;
 using ViaPermanente.Dominio.Ia.Models;
 using ViaPermanente.Dominio.Laudos;
@@ -33,6 +34,9 @@ public class AnaliseIaService(IAnaliseIaRepository analises, IIaRepository ia, I
             throw new RegraDeNegocioException("A foto tem de ser JPG ou PNG.");
         if (foto.Length == 0)
             throw new RegraDeNegocioException("A foto está vazia.");
+        // Foto que chegou cortada (o celular mandou fotos deitadas sem o final do arquivo): avisa na hora, sem guardar nem ir à IA.
+        if (!FotoHelper.Completa(foto))
+            throw new RegraDeNegocioException("A foto chegou cortada (faltou parte do arquivo). Escolha a foto de novo ou tire outra.");
         if (idDormente is { } id && !await analises.PecaExiste(id))
             throw new RegraDeNegocioException("A peça escolhida não existe.");
 
