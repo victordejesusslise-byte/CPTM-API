@@ -11,7 +11,8 @@ Back-end do controle de dormentes (CPTM, Linha 9-Esmeralda). Padrão do código:
 | Rodar todos os testes | `dotnet test` |
 | Rodar só os testes que não usam o banco | `dotnet test --filter "Categoria!=Banco"` |
 | Rodar os testes no Docker | `docker compose --profile testes run --rm testes` |
-| Subir o back e o banco no Docker | `docker compose up -d --build` |
+| Subir o back, o banco e a IA no Docker | `docker compose up -d --build` |
+| Ver se a IA dos dormentes está de pé | `docker compose exec ia curl -s localhost:8045/hc` |
 | Logs do back no Docker | `docker compose logs -f back` |
 | Parar o Docker | `docker compose down` |
 | Criar ou atualizar o banco (sem Docker) | `dotnet dotnet-ef database update --project src/ViaPermanente.Dados --startup-project src/ViaPermanente.Api` |
@@ -127,7 +128,8 @@ Para rodar SQL à mão no `sqlcmd`, use `-I` (os índices filtrados exigem `QUOT
 
 | Rota | Quem |
 |---|---|
-| `GET /hc` (o back subiu e alcança o banco: 200 ou 503) | aberto |
+| `GET /hc` (o back subiu e alcança o banco: 200 ou 503; a linha `ia` fica "Degraded" com a IA fora do ar, ainda 200) | aberto |
+| `POST /api/ia/analises` · `GET /api/ia/analises[/{id}]` · `POST /api/ia/analises/{id}/ler-de-novo` · `GET /api/ia/analises/{id}/foto` · `GET /api/ia/exemplos[/{nome}]` (IA dos dormentes; a IA roda no container `ia`, veja `../CPTM-ia/README.md`) | Especialista, Supervisor |
 | `POST /api/auth/login` (10 por minuto por aparelho; espera crescente por conta) | aberto |
 | `POST /api/auth/sair` (encerra a sessão em todos os aparelhos) | logado |
 | `GET /api/auth/eu` | logado |

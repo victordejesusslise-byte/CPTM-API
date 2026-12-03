@@ -1,0 +1,5 @@
+Fotos de exemplo da tela "IA dos dormentes" (demonstração sem dormente de verdade).
+São fotos da divisão test/ do dataset Dormente_Detection, versão 11, do Roboflow Universe:
+https://universe.roboflow.com/trilho-de-trem/dormente_detection-9bwpq
+Licença CC BY 4.0 (atribuição: trilho-de-trem, Roboflow Universe).
+exemplo-1 a 3 também são usadas nos testes de contrato com a IA (Recursos/ia-esperado.csv).

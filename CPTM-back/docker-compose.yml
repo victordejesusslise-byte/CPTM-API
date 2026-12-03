@@ -45,6 +45,8 @@ services:
       # O sistema grava a hora local (DateTime.Now): no container, a hora de Brasília, e não UTC.
       TZ: America/Sao_Paulo
       Logging__LogLevel__Microsoft.EntityFrameworkCore: Warning
+      # A IA dos dormentes: o nome do serviço "ia" na rede interna do Docker, na porta 8045 dela.
+      Ia__Endereco: "http://ia:8045"
     ports:
       - "8045:8045"
     # o back está no ar e alcança o banco? (GET /hc)
@@ -58,6 +60,25 @@ services:
       - fotos:/app/fotos
     logging: *logs
 
+  # A IA dos dormentes (Python, pasta ../CPTM-ia): só o back a alcança, em http://ia:8045; não publica porta no PC
+  # e não toca no banco. O back não depende dela para subir: com a IA fora do ar, a foto fica em processamento.
+  ia:
+    build: ../CPTM-ia
+    environment:
+      TZ: America/Sao_Paulo
+    # Limites para a IA não tirar processador nem memória do banco e do back.
+    mem_limit: 2g
+    cpus: 2
+    restart: unless-stopped
+    # a IA está no ar e com os modelos carregados? (GET /hc)
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8045/hc"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    logging: *logs
+
   # Os testes do back, no Docker, contra o SQL Server acima (o banco ViaPermanente_Testes é criado e apagado a cada teste).
   # Rodar: docker compose --profile testes run --rm testes   (não sobe com o "docker compose up")
   testes:
@@ -68,7 +89,11 @@ services:
     depends_on:
       banco:
         condition: service_healthy
+      # Os testes de contrato com a IA de verdade (IaDeVerdadeTestes) precisam dela no ar.
+      ia:
+        condition: service_healthy
     environment:
+      VIA_TESTE_IA: "http://ia:8045"
       VIA_TESTE_CONEXAO: "Server=banco;Database=ViaPermanente_Testes;User Id=sa;Password=${Banco__SenhaSa};TrustServerCertificate=True"
       TZ: America/Sao_Paulo
 

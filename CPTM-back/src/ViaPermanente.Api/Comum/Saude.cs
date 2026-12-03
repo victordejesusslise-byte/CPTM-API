@@ -26,12 +26,24 @@ public class BancoHealthCheck(ViaPermanenteContext db) : IHealthCheck
 }
 
 /// <summary>
+/// Confere se a IA dos dormentes (container Python) responde. Fora do ar, dá "degradado" e o /hc continua 200:
+/// a IA não é motivo para o Docker achar que o back está doente; as fotos só ficam em processamento (Victor, 2026-12-03).
+/// </summary>
+public class IaHealthCheck(ViaPermanente.Dominio.Ia.IIaRepository ia) : IHealthCheck
+{
+    public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
+        => await ia.EstaNoAr(cancellationToken)
+            ? HealthCheckResult.Healthy("A IA responde.")
+            : HealthCheckResult.Degraded("A IA está fora do ar; as fotos ficam em processamento até ela voltar.");
+}
+
+/// <summary>
 /// GET /hc (health check): diz se o back subiu e se alcança o banco. Sem login. 200 quando está tudo bem, 503 quando algo falhou.
 /// Padrão do Victor para todos os projetos (2026-10-17): o back na porta 8045 e o /hc.
 /// </summary>
 public static class Saude
 {
-    /// <summary>A resposta do /hc em JSON: o status geral, o tempo (em ms) e o resultado de cada verificação (hoje, só "banco").</summary>
+    /// <summary>A resposta do /hc em JSON: o status geral, o tempo (em ms) e o resultado de cada verificação ("banco" e "ia").</summary>
     public static HealthCheckOptions Opcoes() => new()
     {
         ResponseWriter = async (contexto, relatorio) =>

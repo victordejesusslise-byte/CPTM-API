@@ -1,0 +1,5 @@
+﻿foto;dormente;x1;y1;x2;y2;confianca_deteccao;qualidade;confianca_qualidade;cortado;revisar
+exemplo-1.jpg;1;123;213;508;293;0,877;ruim;0,613;;
+exemplo-2.jpg;1;212;272;414;325;0,872;ruim;0,483;;qualidade incerta
+exemplo-3.jpg;1;151;249;477;316;0,854;ruim;0,570;;qualidade incerta
+exemplo-3.jpg;2;15;257;90;301;0,791;bom;0,487;;qualidade incerta
