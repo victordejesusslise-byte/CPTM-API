@@ -61,14 +61,6 @@ export const MENU: ItemMenu[] = [
     ],
   },
   {
-    // A IA dos dormentes (2026-12-03): a foto vai à IA pela nossa API e volta com cada dormente e a qualidade sugerida.
-    rota: '/ia', rotulo: 'IA dos dormentes', grupo: 'Peça', cargos: ['Especialista', 'Supervisor'],
-    subs: [
-      { rota: '/ia', rotulo: 'Analisar foto', curto: 'Analisar' },
-      { rota: '/ia/feitas', rotulo: 'Análises feitas', curto: 'Feitas' },
-    ],
-  },
-  {
     rota: '/armazem', rotulo: 'Armazém', grupo: 'Peça', cargos: ['Supervisor', 'OperadorPatio', 'Especialista'],
     subs: [
       { rota: '/armazem', rotulo: 'Guardar na pilha', curto: 'Guardar', cargos: ['Supervisor', 'OperadorPatio'] },
@@ -100,6 +92,14 @@ export const MENU: ItemMenu[] = [
       { rota: '/alertas', rotulo: 'Alertas da câmera', curto: 'Câmera' },
       { rota: '/alertas/sensores', rotulo: 'Alertas dos sensores', curto: 'Sensores' },
       { rota: '/alertas/tags', rotulo: 'Tags sem cadastro', curto: 'Tags', cargos: ['OperadorVia', 'Tecnico', 'Supervisor'] },
+    ],
+  },
+  {
+    // A IA dos dormentes (2026-12-03): o dormente na via, do Campo (Victor: técnico, operador da via e supervisor; nada do especialista).
+    rota: '/ia', rotulo: 'IA dos dormentes', grupo: 'Campo', cargos: ['Supervisor', 'Tecnico', 'OperadorVia'],
+    subs: [
+      { rota: '/ia', rotulo: 'Analisar foto', curto: 'Analisar' },
+      { rota: '/ia/feitas', rotulo: 'Análises feitas', curto: 'Feitas' },
     ],
   },
   {

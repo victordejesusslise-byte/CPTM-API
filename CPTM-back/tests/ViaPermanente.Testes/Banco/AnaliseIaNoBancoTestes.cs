@@ -31,7 +31,7 @@ public class AnaliseIaNoBancoTestes : IAsyncLifetime
     {
         await BancoDeTeste.Recriar(db);
         idUsuario = (await new UsuarioService(new UsuarioRepository(db)).Criar(new NovoUsuarioDto
-            { Nome = "E", Email = "e@teste.local", Senha = "senha-boa-1", Cargo = Cargo.Especialista })).Id;
+            { Nome = "T", Email = "t@teste.local", Senha = "senha-boa-1", Cargo = Cargo.Tecnico })).Id;
     }
 
     public async Task DisposeAsync()

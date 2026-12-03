@@ -66,9 +66,9 @@ export const routes: Routes = [
       { path: 'integracoes/historico', title: titulo('Histórico'), data: { ...so('Supervisor', 'OperadorPatio'), aba: 'historico' }, loadComponent: () => import('./integracoes/paginas/integracoes/integracoes').then((m) => m.Integracoes) },
       { path: 'classificar', title: titulo('Classificar a peça'), data: { ...so('Especialista'), aba: 'peca' }, loadComponent: () => import('./pecas/paginas/classificar/classificar').then((m) => m.Classificar) },
       { path: 'classificar/feitas', title: titulo('Classificações feitas'), data: { ...so('Especialista', 'Supervisor'), aba: 'feitas' }, loadComponent: () => import('./pecas/paginas/classificar/classificar').then((m) => m.Classificar) },
-      // A IA dos dormentes (2026-12-03): a foto vai à IA pela nossa API; especialista e supervisor.
-      { path: 'ia', title: titulo('IA dos dormentes'), data: { ...so('Especialista', 'Supervisor'), aba: 'analisar' }, loadComponent: () => import('./ia/paginas/ia-dormentes/ia-dormentes').then((m) => m.IaDormentes) },
-      { path: 'ia/feitas', title: titulo('Análises da IA'), data: { ...so('Especialista', 'Supervisor'), aba: 'feitas' }, loadComponent: () => import('./ia/paginas/ia-dormentes/ia-dormentes').then((m) => m.IaDormentes) },
+      // A IA dos dormentes (2026-12-03): o dormente na via, do Campo; técnico, operador da via e supervisor (nada do especialista).
+      { path: 'ia', title: titulo('IA dos dormentes'), data: { ...so('Tecnico', 'OperadorVia', 'Supervisor'), aba: 'analisar' }, loadComponent: () => import('./ia/paginas/ia-dormentes/ia-dormentes').then((m) => m.IaDormentes) },
+      { path: 'ia/feitas', title: titulo('Análises da IA'), data: { ...so('Tecnico', 'OperadorVia', 'Supervisor'), aba: 'feitas' }, loadComponent: () => import('./ia/paginas/ia-dormentes/ia-dormentes').then((m) => m.IaDormentes) },
       { path: 'usuarios', title: titulo('Usuários cadastrados'), data: so('Supervisor'), loadComponent: () => import('./pessoas/paginas/usuarios/lista-usuarios').then((m) => m.ListaUsuarios) },
       { path: 'usuarios/novo', title: titulo('Cadastrar usuário'), data: so('Supervisor'), loadComponent: () => import('./pessoas/paginas/usuarios/cadastrar-usuario').then((m) => m.CadastrarUsuario) },
     ],

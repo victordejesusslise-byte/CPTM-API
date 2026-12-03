@@ -38,7 +38,7 @@ export function corDoDormente(d: Pick<AnaliseIaDormenteDto, 'qualidade' | 'revis
 }
 
 /**
- * /api/ia (especialista e supervisor): manda a foto à IA dos dormentes pela nossa API, o resultado, o histórico e as fotos de exemplo.
+ * /api/ia (técnico, operador da via e supervisor): manda a foto à IA dos dormentes pela nossa API, o resultado, o histórico e as fotos de exemplo.
  * A tela nunca fala com a IA direto: a API grava o pedido e conversa com o container dela.
  */
 @Injectable({ providedIn: 'root' })

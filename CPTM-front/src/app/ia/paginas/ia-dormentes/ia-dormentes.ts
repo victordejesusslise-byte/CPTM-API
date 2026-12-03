@@ -16,7 +16,7 @@ type Aba = 'analisar' | 'feitas';
 const PERGUNTA_DE_NOVO_MS = 5_000;
 
 /**
- * Peça → IA dos dormentes (especialista e supervisor): manda uma foto (câmera, arquivo ou exemplo) à IA pela nossa API e mostra
+ * Campo → IA dos dormentes (técnico, operador da via e supervisor): manda uma foto (câmera, arquivo ou exemplo) à IA pela nossa API e mostra
  * cada dormente achado, com a caixa na cor do prever.py (vermelho crítico, amarelo revisar, verde o resto). A IA sugere, a pessoa decide.
  * Em processamento (IA fora do ar), a tela pergunta de novo a cada 5 s; a aba "Análises feitas" mostra as últimas 20.
  */
