@@ -10,12 +10,12 @@ namespace ViaPermanente.Api.Ia;
 
 /// <summary>
 /// A tela "IA dos dormentes": manda a foto (câmera, arquivo ou exemplo), vê o resultado, o histórico e lê de novo.
-/// Rotas em /api/ia; quem chama: Especialista e Supervisor (Plano da integração da IA, 2026-12-03).
-/// A IA não é chamada por aqui direto: o service grava o pedido e conversa com o container dela.
+/// Rotas em /api/ia; quem chama: Técnico, Operador da via e Supervisor. É a IA do dormente na via, do Campo; nada do
+/// Especialista nem da Peça (Victor, 2026-12-03). A IA não é chamada por aqui direto: o service grava o pedido e conversa com o container dela.
 /// </summary>
 [ApiController]
 [Route("api/ia")]
-[Authorize(Roles = $"{nameof(Cargo.Especialista)},{nameof(Cargo.Supervisor)}")]
+[Authorize(Roles = $"{nameof(Cargo.Tecnico)},{nameof(Cargo.OperadorVia)},{nameof(Cargo.Supervisor)}")]
 public class AnaliseIaHandler(AnaliseIaService ia, IExemploIaRepository exemplos) : ControllerBase
 {
     private const long TamanhoMaximo = 20_000_000;

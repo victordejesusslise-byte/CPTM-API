@@ -7,7 +7,7 @@ namespace ViaPermanente.Testes.Api;
 
 /// <summary>
 /// As rotas da IA pela API inteira, com a IA fora do ar (endereço morto): a foto fica em processamento e nada quebra,
-/// só Especialista e Supervisor entram, o /hc continua 200 com a IA degradada e as fotos de exemplo não abrem outro arquivo.
+/// só Técnico, Operador da via e Supervisor entram, o /hc continua 200 com a IA degradada e as fotos de exemplo não abrem outro arquivo.
 /// </summary>
 [Trait("Categoria", "Banco")]
 [Collection("Banco")]
@@ -21,9 +21,9 @@ public class IaDaApiTestes(ApiDeTeste api) : IClassFixture<ApiDeTeste>
     }
 
     [Fact]
-    public async Task Especialista_manda_foto_com_ia_fora_do_ar_e_fica_em_processamento()
+    public async Task Tecnico_manda_foto_com_ia_fora_do_ar_e_fica_em_processamento()
     {
-        var cliente = api.Cliente(Cargo.Especialista);
+        var cliente = api.Cliente(Cargo.Tecnico);
 
         var resposta = await cliente.PostAsync("/api/ia/analises", Formulario([1, 2, 3]));
 
@@ -38,8 +38,12 @@ public class IaDaApiTestes(ApiDeTeste api) : IClassFixture<ApiDeTeste>
     }
 
     [Fact]
-    public async Task Operador_da_via_nao_entra()
-        => Assert.Equal(HttpStatusCode.Forbidden, (await api.Cliente(Cargo.OperadorVia).PostAsync("/api/ia/analises", Formulario([1]))).StatusCode);
+    public async Task Operador_da_via_entra()
+        => Assert.Equal(HttpStatusCode.OK, (await api.Cliente(Cargo.OperadorVia).GetAsync("/api/ia/saude")).StatusCode);
+
+    [Fact]
+    public async Task Especialista_nao_entra()
+        => Assert.Equal(HttpStatusCode.Forbidden, (await api.Cliente(Cargo.Especialista).PostAsync("/api/ia/analises", Formulario([1]))).StatusCode);
 
     [Fact]
     public async Task Hc_fica_200_com_ia_degradada()
@@ -55,7 +59,7 @@ public class IaDaApiTestes(ApiDeTeste api) : IClassFixture<ApiDeTeste>
     [Fact]
     public async Task Saude_pela_api_diz_que_a_ia_esta_fora_do_ar()
     {
-        using var json = JsonDocument.Parse(await api.Cliente(Cargo.Especialista).GetStringAsync("/api/ia/saude"));
+        using var json = JsonDocument.Parse(await api.Cliente(Cargo.Tecnico).GetStringAsync("/api/ia/saude"));
         Assert.False(json.RootElement.GetProperty("noAr").GetBoolean());
     }
 
@@ -73,5 +77,5 @@ public class IaDaApiTestes(ApiDeTeste api) : IClassFixture<ApiDeTeste>
     [Fact]
     public async Task Foto_grande_demais_e_recusada()
         => Assert.Equal(HttpStatusCode.RequestEntityTooLarge,
-            (await api.Cliente(Cargo.Especialista).PostAsync("/api/ia/analises", Formulario(new byte[20_000_001]))).StatusCode);
+            (await api.Cliente(Cargo.Tecnico).PostAsync("/api/ia/analises", Formulario(new byte[20_000_001]))).StatusCode);
 }

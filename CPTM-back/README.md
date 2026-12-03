@@ -129,7 +129,7 @@ Para rodar SQL à mão no `sqlcmd`, use `-I` (os índices filtrados exigem `QUOT
 | Rota | Quem |
 |---|---|
 | `GET /hc` (o back subiu e alcança o banco: 200 ou 503; a linha `ia` fica "Degraded" com a IA fora do ar, ainda 200) | aberto |
-| `POST /api/ia/analises` · `GET /api/ia/analises[/{id}]` · `POST /api/ia/analises/{id}/ler-de-novo` · `GET /api/ia/analises/{id}/foto` · `GET /api/ia/exemplos[/{nome}]` (IA dos dormentes; a IA roda no container `ia`, veja `../CPTM-ia/README.md`) | Especialista, Supervisor |
+| `POST /api/ia/analises` · `GET /api/ia/analises[/{id}]` · `POST /api/ia/analises/{id}/ler-de-novo` · `GET /api/ia/analises/{id}/foto` · `GET /api/ia/exemplos[/{nome}]` · `GET /api/ia/saude` (IA dos dormentes, do Campo; a IA roda no container `ia`, veja `../CPTM-ia/README.md`) | Técnico, Operador da via, Supervisor |
 | `POST /api/auth/login` (10 por minuto por aparelho; espera crescente por conta) | aberto |
 | `POST /api/auth/sair` (encerra a sessão em todos os aparelhos) | logado |
 | `GET /api/auth/eu` | logado |
