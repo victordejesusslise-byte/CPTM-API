@@ -14,6 +14,8 @@
 .ia-grade { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
 .ia-grade > * { min-width: 0; }
 .ia-botoes { display: grid; gap: 8px; }
+// O estilo global (.conteudo) quebra a palavra em qualquer lugar; nos botões lado a lado ela sairia partida ("Exempl-os").
+.ia-botoes > * { min-width: 0; padding-inline: 8px; overflow-wrap: normal; word-break: normal; letter-spacing: 0; }
 .ia-peca { width: 100%; margin-top: 12px; }
 .ia-rotulo { font-size: 12px; font-weight: 400; color: var(--tinta-3); margin: 4px 0; }
 .ia-miniaturas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
@@ -47,7 +49,8 @@
 // No celular: uma coluna, os três botões lado a lado, sem a lista de exemplos no meio (vão para baixo, pelo botão Exemplos).
 @media (max-width: 700px) {
   .ia-grade { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-  .ia-botoes { grid-template-columns: 1fr 1fr 1fr; }
+  .ia-botoes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ia-botoes > * { font-size: 14px; line-height: 1.15; }
   .so-celular { display: inline-flex; }
   .ia-enviar h2, .ia-versoes { display: none; }
   .ia-enviar { display: flex; flex-direction: column; }

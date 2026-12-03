@@ -73,7 +73,11 @@
             @if (!a.naFila) { <button mat-stroked-button type="button" (click)="lerDeNovo(a)">Ler de novo</button> }
           </div>
         } @else {
-          @if (a.fotoLegivel === false) { <p class="aviso aviso--erro">A IA não conseguiu ler a foto. Tire outra.</p> }
+          @if (a.fotoLegivel === false) { <p class="aviso aviso--erro">A IA não conseguiu abrir esta foto. Tire outra.</p> }
+          <!-- Leu a foto e não achou dormente: o detector aprendeu com fotos da via vistas de frente (as de exemplo); girar a foto não resolve. -->
+          @if (a.fotoLegivel && !a.dormentes.length) {
+            <p class="aviso">A IA não achou nenhum dormente nesta foto. Ela aprendeu com fotos da via vistas de frente, em perspectiva (como as de exemplo); foto de cima e de perto ainda pode não ser reconhecida. Tire outra, de mais longe, com vários dormentes à vista.</p>
+          }
           <div class="ia-lista">
             @for (d of a.dormentes; track d.numero) {
               <div class="ia-dormente">
