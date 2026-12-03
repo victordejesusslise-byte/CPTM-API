@@ -17,6 +17,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/* \
  && ln -sf /usr/lib/x86_64-linux-gnu/libdl.so.2 /usr/lib/x86_64-linux-gnu/libdl.so
 COPY tessdata/ tessdata/
+COPY ia-exemplos/ ia-exemplos/
 COPY tests/ tests/
 RUN dotnet build tests/ViaPermanente.Testes/ViaPermanente.Testes.csproj -c Release \
  && saida=tests/ViaPermanente.Testes/bin/Release/net8.0 \
@@ -35,12 +36,15 @@ RUN apt-get update \
 WORKDIR /app
 COPY --from=build /app ./
 COPY tessdata ./tessdata
+# As fotos de exemplo da demonstração da IA (dataset Dormente_Detection, CC BY 4.0).
+COPY ia-exemplos ./ia-exemplos
 # O pacote Tesseract 5.2.0 do .NET procura as bibliotecas nativas com estes nomes na pasta x64
 RUN mkdir -p x64 \
  && ln -sf /usr/lib/x86_64-linux-gnu/liblept.so.5 x64/libleptonica-1.82.0.so \
  && ln -sf /usr/lib/x86_64-linux-gnu/libtesseract.so.5 x64/libtesseract50.so
 ENV ASPNETCORE_HTTP_PORTS=8045 \
     Ocr__Tessdata=/app/tessdata \
+    Ia__Exemplos=/app/ia-exemplos \
     Fotos__Pasta=/app/fotos
 EXPOSE 8045
 ENTRYPOINT ["dotnet", "ViaPermanente.Api.dll"]

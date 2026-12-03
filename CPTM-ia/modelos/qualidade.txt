@@ -1,0 +1,56 @@
+qualidade: RandomForestClassifier, treinado em 03/12/2026 13:32, características a0600234ed
+
+dados/qualidade/: 1943 recortes de 376 grupos (fotos ou trechos)
+classe               recortes  grupos sem forma dormentes_br
+bom                       469     207         0          469 
+critico                   477     202         0          477 
+razoavel                  486     205         0          486 
+ruim                      511     215         0          511 
+Limiar: critico quando for a mais provável ou a chance dela for pelo menos 0.223 (para achar 90% dos critico; aqui o recall dela passa da meta por construção, vale o do teste final)
+              precision    recall  f1-score   support
+
+         bom       0.86      0.88      0.87       469
+     critico       0.60      0.90      0.72       477
+    razoavel       0.74      0.77      0.76       486
+        ruim       0.61      0.29      0.39       511
+
+    accuracy                           0.70      1943
+   macro avg       0.70      0.71      0.68      1943
+weighted avg       0.70      0.70      0.68      1943
+
+Matriz de confusão (linha = real, coluna = previsto): bom critico razoavel ruim
+[[413   8  35  13]
+ [  6 430  12  29]
+ [ 39  22 374  51]
+ [ 23 258  82 148]]
+
+dados/qualidade_teste/: 292 recortes de 172 grupos (fotos ou trechos)
+classe               recortes  grupos sem forma dormentes_br
+bom                        57      41         0           57 
+critico                    87      67         0           87 
+razoavel                   83      70         0           83 
+ruim                       65      50         0           65 
+Atenção: grupos no treino e no teste ao mesmo tempo, o teste não vale: 01_jpg, 02_jpg, 03_jpg, 04_jpg, 06_jpg
+Teste final, em fotos fora do treino (não ajuste o modelo por ele):
+              precision    recall  f1-score   support
+
+         bom       0.89      0.89      0.89        57
+     critico       0.70      0.90      0.78        87
+    razoavel       0.76      0.86      0.81        83
+        ruim       0.63      0.29      0.40        65
+
+    accuracy                           0.75       292
+   macro avg       0.75      0.73      0.72       292
+weighted avg       0.74      0.75      0.73       292
+
+Características que mais pesam:
+  0.051  bordas
+  0.050  glcm_correlation_vertical
+  0.050  glcm_energy_vertical
+  0.049  lbp_6
+  0.039  glcm_homogeneity_vertical
+  0.036  glcm_correlation_horizontal
+  0.034  lbp_7
+  0.033  lbp_4
+  0.033  glcm_energy_horizontal
+  0.029  saturacao_0

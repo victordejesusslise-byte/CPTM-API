@@ -37,7 +37,9 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
         ["Banco__MigrarAoIniciar"] = "true",
         ["Seguranca__ExigirHttps"] = "false",
         ["Seguranca__TentativasPorMinuto"] = "1000",
-        ["Fotos__Pasta"] = PastaFotos
+        ["Fotos__Pasta"] = PastaFotos,
+        // A IA num endereço que ninguém escuta: nos testes da API ela está sempre fora do ar.
+        ["Ia__Endereco"] = "http://127.0.0.1:9"
     };
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -45,8 +47,12 @@ public sealed class ApiDeTeste : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Development");
         foreach (var (chave, valor) in Configuracao())
             builder.UseSetting(chave.Replace("__", ":"), valor);
-        // A manutenção diária de LEITURA_VIA não roda nos testes.
-        builder.ConfigureTestServices(s => s.Remove(s.Single(d => d.ImplementationType == typeof(ManutencaoDiariaHandler))));
+        // A manutenção diária de LEITURA_VIA e a releitura da IA não rodam nos testes.
+        builder.ConfigureTestServices(s =>
+        {
+            s.Remove(s.Single(d => d.ImplementationType == typeof(ManutencaoDiariaHandler)));
+            s.Remove(s.Single(d => d.ImplementationType == typeof(ViaPermanente.Api.Ia.ReleituraIaHandler)));
+        });
     }
 
     public async Task InitializeAsync()

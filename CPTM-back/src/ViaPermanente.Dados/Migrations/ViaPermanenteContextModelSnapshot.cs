@@ -2249,6 +2249,162 @@ namespace ViaPermanente.Dados.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ViaPermanente.Dominio.Ia.Models.AnaliseIa", b =>
+                {
+                    b.Property<int>("IdAnalise")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id_analise");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdAnalise"));
+
+                    b.Property<DateTime>("DataPedido")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("data_pedido");
+
+                    b.Property<DateTime?>("DataResposta")
+                        .HasColumnType("datetime2")
+                        .HasColumnName("data_resposta");
+
+                    b.Property<int>("ErrosIa")
+                        .HasColumnType("int")
+                        .HasColumnName("erros_ia");
+
+                    b.Property<string>("FotoArquivo")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)")
+                        .HasColumnName("foto_arquivo");
+
+                    b.Property<bool?>("FotoLegivel")
+                        .HasColumnType("bit")
+                        .HasColumnName("foto_legivel");
+
+                    b.Property<int?>("IdDormente")
+                        .HasColumnType("int")
+                        .HasColumnName("id_dormente");
+
+                    b.Property<int>("IdUsuario")
+                        .HasColumnType("int")
+                        .HasColumnName("id_usuario");
+
+                    b.Property<string>("Motivo")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasColumnName("motivo");
+
+                    b.Property<string>("Origem")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("origem");
+
+                    b.Property<string>("Situacao")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("situacao");
+
+                    b.Property<int?>("TempoMs")
+                        .HasColumnType("int")
+                        .HasColumnName("tempo_ms");
+
+                    b.Property<int>("Tentativas")
+                        .HasColumnType("int")
+                        .HasColumnName("tentativas");
+
+                    b.Property<string>("VersaoDetector")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("versao_detector");
+
+                    b.Property<string>("VersaoQualidade")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("versao_qualidade");
+
+                    b.HasKey("IdAnalise");
+
+                    b.HasIndex("IdDormente");
+
+                    b.HasIndex("IdUsuario");
+
+                    b.HasIndex("Situacao", "DataPedido");
+
+                    b.ToTable("ANALISE_IA");
+                });
+
+            modelBuilder.Entity("ViaPermanente.Dominio.Ia.Models.AnaliseIaDormente", b =>
+                {
+                    b.Property<int>("IdAnaliseDormente")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasColumnName("id_analise_dormente");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("IdAnaliseDormente"));
+
+                    b.Property<int>("CaixaAltura")
+                        .HasColumnType("int")
+                        .HasColumnName("caixa_altura");
+
+                    b.Property<int>("CaixaLargura")
+                        .HasColumnType("int")
+                        .HasColumnName("caixa_largura");
+
+                    b.Property<int>("CaixaX")
+                        .HasColumnType("int")
+                        .HasColumnName("caixa_x");
+
+                    b.Property<int>("CaixaY")
+                        .HasColumnType("int")
+                        .HasColumnName("caixa_y");
+
+                    b.Property<decimal>("ConfiancaDeteccao")
+                        .HasPrecision(7, 4)
+                        .HasColumnType("decimal(7,4)")
+                        .HasColumnName("confianca_deteccao");
+
+                    b.Property<decimal>("ConfiancaQualidade")
+                        .HasPrecision(7, 4)
+                        .HasColumnType("decimal(7,4)")
+                        .HasColumnName("confianca_qualidade");
+
+                    b.Property<bool>("Cortado")
+                        .HasColumnType("bit")
+                        .HasColumnName("cortado");
+
+                    b.Property<int>("IdAnalise")
+                        .HasColumnType("int")
+                        .HasColumnName("id_analise");
+
+                    b.Property<int>("Numero")
+                        .HasColumnType("int")
+                        .HasColumnName("numero");
+
+                    b.Property<string>("Qualidade")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)")
+                        .HasColumnName("qualidade");
+
+                    b.Property<string>("Revisar")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasColumnName("revisar");
+
+                    b.HasKey("IdAnaliseDormente");
+
+                    b.HasIndex("IdAnalise", "Numero")
+                        .IsUnique();
+
+                    b.ToTable("ANALISE_IA_DORMENTE", t =>
+                        {
+                            t.HasCheckConstraint("CK_ANALISE_IA_DORMENTE_confianca_deteccao", "[confianca_deteccao] BETWEEN 0 AND 1");
+
+                            t.HasCheckConstraint("CK_ANALISE_IA_DORMENTE_confianca_qualidade", "[confianca_qualidade] BETWEEN 0 AND 1");
+                        });
+                });
+
             modelBuilder.Entity("ViaPermanente.Dominio.Pecas.Models.ClassificacaoMadeira", b =>
                 {
                     b.Property<int>("IdClassificacao")
@@ -4244,6 +4400,29 @@ namespace ViaPermanente.Dados.Migrations
                     b.HasOne("ViaPermanente.Dominio.Pessoas.Models.Usuario", null)
                         .WithMany()
                         .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ViaPermanente.Dominio.Ia.Models.AnaliseIa", b =>
+                {
+                    b.HasOne("ViaPermanente.Dominio.Pecas.Models.Dormente", null)
+                        .WithMany()
+                        .HasForeignKey("IdDormente")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ViaPermanente.Dominio.Pessoas.Models.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ViaPermanente.Dominio.Ia.Models.AnaliseIaDormente", b =>
+                {
+                    b.HasOne("ViaPermanente.Dominio.Ia.Models.AnaliseIa", null)
+                        .WithMany()
+                        .HasForeignKey("IdAnalise")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

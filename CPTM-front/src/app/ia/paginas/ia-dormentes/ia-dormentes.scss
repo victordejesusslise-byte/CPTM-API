@@ -1,0 +1,56 @@
+// A tela IA dos dormentes: a foto com as caixas por cima e a lista ao lado (prévia aprovada em 2026-12-03).
+// Cores das caixas como o prever.py da IA: vermelho o crítico, amarelo o que é para revisar, verde o resto.
+:host { --ia-critico: var(--vermelho); --ia-revisar: var(--nota-regular); --ia-ok: var(--nota-bom); display: block; }
+
+.ia-topo { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.ia-topo h1 { margin: 0; }
+.ia-chip { margin-left: auto; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: color-mix(in srgb, var(--ia-ok) 14%, transparent); color: var(--nota-bom-texto); }
+.ia-chip--fora { background: var(--vermelho-suave); color: var(--vermelho); }
+
+.ia-abas { display: flex; gap: 6px; margin: 12px 0; }
+.ia-aba { padding: 7px 14px; border-radius: 99px; border: 1px solid var(--linha-2); color: var(--tinta); text-decoration: none; font-size: 14px; }
+.ia-aba--ativa { background: var(--madeira); border-color: var(--madeira); color: var(--superficie); }
+
+.ia-grade { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
+.ia-grade > * { min-width: 0; }
+.ia-botoes { display: grid; gap: 8px; }
+.ia-peca { width: 100%; margin-top: 12px; }
+.ia-rotulo { font-size: 12px; font-weight: 400; color: var(--tinta-3); margin: 4px 0; }
+.ia-miniaturas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ia-miniatura { padding: 0; border: 2px solid transparent; border-radius: 6px; overflow: hidden; aspect-ratio: 16 / 9; background: var(--superficie-3); cursor: pointer; }
+.ia-miniatura:hover, .ia-miniatura:focus-visible { border-color: var(--madeira); }
+.ia-miniatura img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ia-camera video { width: 100%; border-radius: 8px; background: #000; margin-top: 10px; }
+
+// A foto com as caixas: a posição vem em % da foto guardada (a mesma que a IA leu).
+.ia-foto { position: relative; border-radius: 8px; overflow: hidden; background: #000; }
+.ia-foto img { display: block; width: 100%; height: auto; }
+.ia-caixa { position: absolute; border: 3px solid var(--ia-ok); border-radius: 3px; }
+.ia-caixa span { position: absolute; left: -3px; top: -24px; font-weight: 700; font-size: 13px; padding: 2px 7px; border-radius: 5px 5px 5px 0; white-space: nowrap; color: #fff; background: var(--ia-ok); }
+.ia-caixa--critico { border-color: var(--ia-critico); } .ia-caixa--critico span { background: var(--ia-critico); }
+.ia-caixa--revisar { border-color: var(--ia-revisar); } .ia-caixa--revisar span { background: var(--ia-revisar); color: var(--mata); }
+
+.ia-legenda { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--tinta-3); margin-top: 8px; }
+.ia-legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
+.ia-legenda .critico { background: var(--ia-critico); } .ia-legenda .revisar { background: var(--ia-revisar); } .ia-legenda .ok { background: var(--ia-ok); }
+
+.ia-lista { display: grid; gap: 8px; margin-top: 12px; }
+.ia-dormente { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--linha); border-radius: 8px; background: var(--superficie-2); }
+.ia-num { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; background: var(--ia-ok); }
+.ia-num--critico { background: var(--ia-critico); } .ia-num--revisar { background: var(--ia-revisar); color: var(--mata); }
+.ia-rev { font-size: 12px; color: var(--madeira); background: var(--superficie-3); border-radius: 6px; padding: 2px 7px; margin-left: 6px; }
+.ia-rodape { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.ia-processando { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding: 10px 12px; border-left: 4px solid var(--ia-revisar); background: var(--superficie-2); border-radius: 8px; }
+.ia-processando button { margin-left: auto; }
+.so-celular { display: none; }
+
+// No celular: uma coluna, os três botões lado a lado, sem a lista de exemplos no meio (vão para baixo, pelo botão Exemplos).
+@media (max-width: 700px) {
+  .ia-grade { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .ia-botoes { grid-template-columns: 1fr 1fr 1fr; }
+  .so-celular { display: inline-flex; }
+  .ia-enviar h2, .ia-versoes { display: none; }
+  .ia-enviar { display: flex; flex-direction: column; }
+  .ia-peca { order: 3; }
+  .ia-rotulo, .ia-miniaturas { order: 4; }
+}

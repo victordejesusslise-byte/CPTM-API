@@ -1,0 +1,18 @@
+# As bibliotecas da IA no container (Linux, sem placa de vídeo). As mesmas versões do requirements.txt do ML-dormentes,
+# com o torch e o torchvision da versão CPU no lugar da cu126. Ficam de fora as do EasyOCR (leitura da placa, fora desta etapa).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.14.1+cpu
+torchvision==0.29.1+cpu
+ultralytics==8.4.218
+scikit-learn==1.9.1
+scikit-image==0.26.0
+pillow==13.0.0
+opencv-python==5.1.0.95
+numpy==2.5.5
+scipy==1.18.1
+joblib==1.6.0
+PyYAML==6.0.4
+# A porta HTTP (servidor.py)
+fastapi==0.165.1
+uvicorn==0.55.0
+python-multipart==0.0.34

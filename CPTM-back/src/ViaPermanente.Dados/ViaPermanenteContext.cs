@@ -42,6 +42,7 @@ public class ViaPermanenteContext(DbContextOptions<ViaPermanenteContext> options
         ViaConfiguracao.Aplicar(modelBuilder);
         CampoConfiguracao.Aplicar(modelBuilder);
         AmbientalConfiguracao.Aplicar(modelBuilder);
+        IaConfiguracao.Aplicar(modelBuilder);
 
         AplicarConvencoes(modelBuilder);
     }

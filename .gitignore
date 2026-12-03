@@ -1,4 +1,4 @@
-# Repositório CPTM-API: só o código do sistema (CPTM-back e CPTM-front).
+# Repositório CPTM-API: só o código do sistema (CPTM-back, CPTM-front e CPTM-ia, a IA dos dormentes).
 # O resto desta pasta é o cérebro do projeto no Obsidian e fica fora do git.
 # Os segredos (.env) e o que é gerado (bin, obj, node_modules, dist) saem pelos .gitignore de cada pasta.
 /*
@@ -6,4 +6,5 @@
 !/.github/
 !/CPTM-back/
 !/CPTM-front/
+!/CPTM-ia/
 !/README.md

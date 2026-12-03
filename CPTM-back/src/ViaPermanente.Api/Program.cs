@@ -7,8 +7,12 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.OpenApi.Models;
 using ViaPermanente.Api.Campo;
+using ViaPermanente.Api.Ia;
+using ViaPermanente.Dados.Ia;
+using ViaPermanente.Dominio.Ia;
 using ViaPermanente.Api.Via;
 using ViaPermanente.Api.Comum;
 using ViaPermanente.Api.Helpers;
@@ -143,6 +147,21 @@ builder.Services.AddScoped<ExportacaoService>();
 builder.Services.AddScoped<LaudoService>();
 builder.Services.AddScoped<IndicadorService>();
 builder.Services.AddScoped<OcrPlacaService>();
+// A IA dos dormentes (container Python, decisão de 2026-12-03): onde ela responde, o prazo e a releitura (seção Ia; no Docker, Ia__*).
+// O endereço é o nome do serviço na rede do Docker (http://ia:8045); a IA nunca chama o back nem o banco.
+var opcoesIa = builder.Configuration.GetSection("Ia").Get<IaOpcoes>() ?? new IaOpcoes();
+opcoesIa.Exemplos = builder.Configuration["Ia:Exemplos"] ?? Path.Combine(raiz, "ia-exemplos");
+builder.Services.AddSingleton(opcoesIa);
+builder.Services.AddHttpClient<IIaRepository, IaRepository>(c =>
+{
+    c.BaseAddress = new Uri(opcoesIa.Endereco.TrimEnd('/') + "/");
+    c.Timeout = TimeSpan.FromSeconds(opcoesIa.PrazoSegundos);
+});
+builder.Services.AddScoped<IAnaliseIaRepository, AnaliseIaRepository>();
+builder.Services.AddSingleton<IExemploIaRepository>(new ExemploIaRepository(opcoesIa.Exemplos));
+builder.Services.AddScoped<AnaliseIaService>();
+// Tarefa de fundo: relê o que ficou em processamento quando a IA volta.
+builder.Services.AddHostedService<ReleituraIaHandler>();
 // Tarefa de fundo: uma vez por dia, a manutenção das partições semanais das leituras do carro (decisão: 90 dias de passagem).
 builder.Services.AddHostedService<ManutencaoDiariaHandler>();
 
@@ -174,8 +193,10 @@ builder.Services.AddLimiteDeLogin(builder.Configuration.GetValue("Seguranca:Tent
 // Erro no formato padrão (ProblemDetails); a regra de negócio quebrada vira 400 com a mensagem (ErroHandler).
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ErroHandler>();
-// O /hc confere o banco (BancoHealthCheck).
-builder.Services.AddHealthChecks().AddCheck<BancoHealthCheck>("banco");
+// O /hc confere o banco (BancoHealthCheck: fora, 503) e a IA (IaHealthCheck: fora, só "degradado", continua 200).
+builder.Services.AddHealthChecks()
+    .AddCheck<BancoHealthCheck>("banco")
+    .AddCheck<IaHealthCheck>("ia", failureStatus: HealthStatus.Degraded);
 // Enum como texto no JSON: o Angular manda e recebe "Tecnico", não 1.
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));

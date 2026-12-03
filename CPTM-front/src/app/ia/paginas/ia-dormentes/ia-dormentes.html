@@ -1,0 +1,121 @@
+<p class="sobre">Peça · IA</p>
+<div class="ia-topo">
+  <h1>IA dos dormentes</h1>
+  <span class="nota">A IA sugere, a pessoa decide.</span>
+  @if (noAr.hasValue()) {
+    <span class="ia-chip" [class.ia-chip--fora]="!noAr.value()">{{ noAr.value() ? 'IA no ar' : 'IA fora do ar' }}</span>
+  }
+</div>
+<nav class="ia-abas" aria-label="Abas da IA">
+  <a routerLink="/ia" class="ia-aba" [class.ia-aba--ativa]="aba() === 'analisar'">Analisar foto</a>
+  <a routerLink="/ia/feitas" class="ia-aba" [class.ia-aba--ativa]="aba() === 'feitas'">Análises feitas</a>
+</nav>
+
+@if (erro()) { <p class="aviso aviso--erro" role="alert">{{ erro() }}</p> }
+
+@if (aba() === 'analisar') {
+  <div class="ia-grade">
+    <section class="cartao ia-enviar">
+      <h2>Mandar uma foto</h2>
+      <!-- Os dois campos de arquivo ficam escondidos: os botões abrem um ou outro. -->
+      <input #camera type="file" accept="image/*" capture="environment" hidden (change)="escolhido($event, 'Camera')" />
+      <input #arquivo type="file" accept="image/jpeg,image/png" hidden (change)="escolhido($event, 'Arquivo')" />
+      <div class="ia-botoes">
+        <button mat-flat-button type="button" (click)="tirarFoto()" [disabled]="enviando()">Tirar foto</button>
+        <button mat-stroked-button type="button" (click)="escolherArquivo()" [disabled]="enviando()">Enviar foto</button>
+        <a mat-stroked-button href="#exemplos" class="so-celular">Exemplos</a>
+      </div>
+      @if (filmando()) {
+        <div class="ia-camera">
+          <video #video playsinline muted aria-label="Câmera ao vivo"></video>
+          <div class="acoes">
+            <button mat-flat-button type="button" (click)="capturar()">Capturar e analisar</button>
+            <button mat-stroked-button type="button" (click)="fecharCamera()">Fechar</button>
+          </div>
+        </div>
+      }
+      <mat-form-field appearance="outline" class="ia-peca">
+        <mat-label>Peça (opcional)</mat-label>
+        <input matInput class="mono" [ngModel]="codigoPeca()" (ngModelChange)="codigoPeca.set($event)" placeholder="DM-E1-L12-345" />
+        <mat-hint>O código da peça da foto, se souber.</mat-hint>
+      </mat-form-field>
+      <h3 id="exemplos" class="ia-rotulo">Fotos de exemplo</h3>
+      <div class="ia-miniaturas">
+        @for (n of nomesExemplos(); track n) {
+          <button type="button" class="ia-miniatura" (click)="usarExemplo(n)" [disabled]="enviando()" [attr.aria-label]="'Analisar ' + n">
+            @if (miniaturas()[n]; as url) { <img [src]="url" alt="" /> }
+          </button>
+        }
+      </div>
+    </section>
+
+    <section class="cartao ia-resultado" aria-live="polite">
+      @if (enviando()) {
+        <p class="nota">A IA está olhando a foto…</p>
+      } @else if (analise(); as a) {
+        @if (fotoUrl(); as url) {
+          <div class="ia-foto">
+            <img #foto [src]="url" alt="A foto analisada, com os dormentes marcados" (load)="fotoPronta.set(true)" />
+            @if (fotoPronta()) {
+              @for (d of a.dormentes; track d.numero) {
+                <div class="ia-caixa" [class]="'ia-caixa ia-caixa--' + cor(d)" [style]="posicao(d, foto)">
+                  <span>{{ d.numero }} · {{ nomes[d.qualidade] }}</span>
+                </div>
+              }
+            }
+          </div>
+          <div class="ia-legenda"><span><i class="critico"></i>Crítico</span><span><i class="revisar"></i>Revisar</span><span><i class="ok"></i>O resto</span></div>
+        }
+        @if (a.situacao === 'EmProcessamento') {
+          <div class="ia-processando">
+            <b>Análise nº {{ a.id }} em processamento</b>
+            <span>{{ a.motivo }}. A foto está guardada{{ a.naFila ? ' e será lida quando a IA voltar.' : '.' }}</span>
+            @if (!a.naFila) { <button mat-stroked-button type="button" (click)="lerDeNovo(a)">Ler de novo</button> }
+          </div>
+        } @else {
+          @if (a.fotoLegivel === false) { <p class="aviso aviso--erro">A IA não conseguiu ler a foto. Tire outra.</p> }
+          <div class="ia-lista">
+            @for (d of a.dormentes; track d.numero) {
+              <div class="ia-dormente">
+                <span class="ia-num" [class]="'ia-num ia-num--' + cor(d)">{{ d.numero }}</span>
+                <span><b>{{ nomes[d.qualidade] }}</b>
+                  @if (d.revisar.length) { <span class="ia-rev">revisar: {{ d.revisar.join(', ') }}</span> }
+                  @if (d.cortado) { <span class="ia-rev">cortado na borda</span> }
+                </span>
+                <span class="mono">{{ d.confiancaQualidade * 100 | number: '1.0-0' }}%</span>
+              </div>
+            }
+          </div>
+          <p class="nota ia-rodape">
+            <b>{{ contagem(a) }}</b> · {{ paraRevisar() }} para revisar · {{ (a.tempoMs ?? 0) / 1000 | number: '1.1-1' }} s
+            <span class="ia-versoes">detector {{ a.versaoDetector }} · qualidade {{ a.versaoQualidade }}</span>
+          </p>
+        }
+      } @else {
+        <p class="nota">Tire uma foto da via, de cima, com o dormente inteiro, ou escolha uma foto de exemplo.</p>
+      }
+    </section>
+  </div>
+} @else {
+  <section class="cartao">
+    <h2>Análises feitas</h2>
+    @if (feitas.isLoading()) { <p class="nota">Carregando…</p> }
+    @else if (!listaFeitas().length) { <p class="nota">Nenhuma análise ainda.</p> }
+    @else {
+      <div class="tabela"><table class="simples">
+        <thead><tr><th>Nº</th><th>Quando</th><th>Origem</th><th>Situação</th><th>Dormentes</th><th class="num">Críticos</th><th></th></tr></thead>
+        <tbody>@for (a of listaFeitas(); track a.id) {
+          <tr>
+            <td>{{ a.id }}</td>
+            <td>{{ a.dataPedido | date: 'dd/MM HH:mm' }}</td>
+            <td>{{ a.origem === 'Camera' ? 'Câmera' : a.origem }}</td>
+            <td>{{ a.situacao === 'Concluida' ? 'Concluída' : 'Em processamento: ' + a.motivo }}</td>
+            <td>{{ contagem(a) }}</td>
+            <td class="num">{{ a.dormentes.filter(d => d.qualidade === 'Critico').length }}</td>
+            <td><a routerLink="/ia" (click)="abrir(a)">Abrir</a></td>
+          </tr>
+        }</tbody>
+      </table></div>
+    }
+  </section>
+}
