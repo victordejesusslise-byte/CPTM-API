@@ -2506,10 +2506,6 @@ namespace ViaPermanente.Dados.Migrations
                         .HasColumnType("nvarchar(200)")
                         .HasColumnName("codigo");
 
-                    b.Property<DateTime?>("DataAlteracao")
-                        .HasColumnType("datetime2")
-                        .HasColumnName("data_alteracao");
-
                     b.Property<DateTime?>("EntradaArmazemEm")
                         .HasColumnType("datetime2")
                         .HasColumnName("entrada_armazem_em");
@@ -2554,8 +2550,6 @@ namespace ViaPermanente.Dados.Migrations
                     b.HasIndex("Codigo")
                         .IsUnique()
                         .HasFilter("[codigo] IS NOT NULL");
-
-                    b.HasIndex("DataAlteracao");
 
                     b.HasIndex("IdFeixe");
 
