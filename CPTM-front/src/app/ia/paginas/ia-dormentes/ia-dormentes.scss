@@ -7,10 +7,6 @@
 .ia-chip { margin-left: auto; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 99px; background: color-mix(in srgb, var(--ia-ok) 14%, transparent); color: var(--nota-bom-texto); }
 .ia-chip--fora { background: var(--vermelho-suave); color: var(--vermelho); }
 
-.ia-abas { display: flex; gap: 6px; margin: 12px 0; }
-.ia-aba { padding: 7px 14px; border-radius: 99px; border: 1px solid var(--linha-2); color: var(--tinta); text-decoration: none; font-size: 14px; }
-.ia-aba--ativa { background: var(--madeira); border-color: var(--madeira); color: var(--superficie); }
-
 .ia-grade { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: start; }
 .ia-grade > * { min-width: 0; }
 .ia-botoes { display: grid; gap: 8px; }
@@ -20,7 +16,7 @@
 .ia-rotulo { font-size: 12px; font-weight: 400; color: var(--tinta-3); margin: 4px 0; }
 .ia-miniaturas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .ia-miniatura { padding: 0; border: 2px solid transparent; border-radius: 6px; overflow: hidden; aspect-ratio: 16 / 9; background: var(--superficie-3); cursor: pointer; }
-.ia-miniatura:hover, .ia-miniatura:focus-visible { border-color: var(--madeira); }
+.ia-miniatura:hover, .ia-miniatura:focus-visible { border-color: var(--marcador); }
 .ia-miniatura img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .ia-camera video { width: 100%; border-radius: 8px; background: #000; margin-top: 10px; }
 
@@ -40,11 +36,13 @@
 .ia-dormente { display: grid; grid-template-columns: 30px 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--linha); border-radius: 8px; background: var(--superficie-2); }
 .ia-num { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; background: var(--ia-ok); }
 .ia-num--critico { background: var(--ia-critico); } .ia-num--revisar { background: var(--ia-revisar); color: var(--mata); }
-.ia-rev { font-size: 12px; color: var(--madeira); background: var(--superficie-3); border-radius: 6px; padding: 2px 7px; margin-left: 6px; }
+.ia-rev { font-size: 12px; color: var(--marcador); background: var(--superficie-3); border-radius: 6px; padding: 2px 7px; margin-left: 6px; }
 .ia-rodape { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
 .ia-processando { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding: 10px 12px; border-left: 4px solid var(--ia-revisar); background: var(--superficie-2); border-radius: 8px; }
 .ia-processando button { margin-left: auto; }
 .so-celular { display: none; }
+// O "Abrir" das análises feitas: alvo de toque de 44 px (padrão do app) e sem quebrar a palavra.
+.ia-abrir { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--marcador); white-space: nowrap; }
 
 // No celular: uma coluna, os três botões lado a lado, sem a lista de exemplos no meio (vão para baixo, pelo botão Exemplos).
 @media (max-width: 700px) {

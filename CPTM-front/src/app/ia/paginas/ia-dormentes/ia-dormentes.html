@@ -1,15 +1,11 @@
 <p class="sobre">Campo · IA</p>
 <div class="ia-topo">
-  <h1>IA dos dormentes</h1>
+  <h1>{{ aba() === 'feitas' ? 'Análises da IA' : 'IA dos dormentes' }}</h1>
   <span class="nota">A IA sugere, a pessoa decide.</span>
   @if (noAr.hasValue()) {
     <span class="ia-chip" [class.ia-chip--fora]="!noAr.value()">{{ noAr.value() ? 'IA no ar' : 'IA fora do ar' }}</span>
   }
 </div>
-<nav class="ia-abas" aria-label="Abas da IA">
-  <a routerLink="/ia" class="ia-aba" [class.ia-aba--ativa]="aba() === 'analisar'">Analisar foto</a>
-  <a routerLink="/ia/feitas" class="ia-aba" [class.ia-aba--ativa]="aba() === 'feitas'">Análises feitas</a>
-</nav>
 
 @if (erro()) { <p class="aviso aviso--erro" role="alert">{{ erro() }}</p> }
 
@@ -74,9 +70,9 @@
           </div>
         } @else {
           @if (a.fotoLegivel === false) { <p class="aviso aviso--erro">A IA não conseguiu abrir esta foto. Tire outra.</p> }
-          <!-- Leu a foto e não achou dormente: o detector aprendeu com fotos da via vistas de frente (as de exemplo); girar a foto não resolve. -->
+          <!-- Leu a foto e não achou dormente: o padrão que a IA reconhece é a visão horizontal (via vista de frente, dormentes atravessando a foto, como as de exemplo); girar a foto não resolve (Victor, 2026-12-03). -->
           @if (a.fotoLegivel && !a.dormentes.length) {
-            <p class="aviso">A IA não achou nenhum dormente nesta foto. Ela aprendeu com fotos da via vistas de frente, em perspectiva (como as de exemplo); foto de cima e de perto ainda pode não ser reconhecida. Tire outra, de mais longe, com vários dormentes à vista.</p>
+            <p class="aviso">A IA não achou nenhum dormente nesta foto. Ela reconhece a via na visão horizontal: vista de frente, com os dormentes atravessando a foto (como as de exemplo), e acha melhor os que estão mais perto. Tire de novo nesse padrão; foto de cima e de perto ainda não é reconhecida.</p>
           }
           <div class="ia-lista">
             @for (d of a.dormentes; track d.numero) {
@@ -96,7 +92,7 @@
           </p>
         }
       } @else {
-        <p class="nota">Tire uma foto da via, de cima, com o dormente inteiro, ou escolha uma foto de exemplo.</p>
+        <p class="nota">Tire a foto na visão horizontal: via vista de frente, com os dormentes atravessando a foto e o dormente inteiro à vista, como nos exemplos. Ou escolha uma foto de exemplo.</p>
       }
     </section>
   </div>
@@ -107,16 +103,18 @@
     @else if (!listaFeitas().length) { <p class="nota">Nenhuma análise ainda.</p> }
     @else {
       <div class="tabela"><table class="simples">
-        <thead><tr><th>Nº</th><th>Quando</th><th>Origem</th><th>Situação</th><th>Dormentes</th><th class="num">Críticos</th><th></th></tr></thead>
+        <!-- No celular cada linha vira um cartão (CartoesNoCelular): análise no alto, a situação na etiqueta e o resto embaixo. -->
+        <thead><tr><th>Análise</th><th>Quando</th><th>Origem</th><th>Situação</th><th>Dormentes</th><th class="num">Críticos</th><th>Motivo</th><th></th></tr></thead>
         <tbody>@for (a of listaFeitas(); track a.id) {
           <tr>
-            <td>{{ a.id }}</td>
+            <td>nº {{ a.id }}</td>
             <td>{{ a.dataPedido | date: 'dd/MM HH:mm' }}</td>
             <td>{{ a.origem === 'Camera' ? 'Câmera' : a.origem }}</td>
-            <td>{{ a.situacao === 'Concluida' ? 'Concluída' : 'Em processamento: ' + a.motivo }}</td>
-            <td>{{ contagem(a) }}</td>
+            <td>{{ a.situacao === 'Concluida' ? 'Concluída' : 'Em processamento' }}</td>
+            <td>{{ a.dormentes.length }}</td>
             <td class="num">{{ a.dormentes.filter(d => d.qualidade === 'Critico').length }}</td>
-            <td><a routerLink="/ia" (click)="abrir(a)">Abrir</a></td>
+            <td>@if (a.situacao === 'EmProcessamento') { {{ a.motivo }} }</td>
+            <td><a class="ia-abrir" routerLink="/ia" [queryParams]="{ analise: a.id }">Abrir</a></td>
           </tr>
         }</tbody>
       </table></div>
