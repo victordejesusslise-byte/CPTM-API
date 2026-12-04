@@ -4,6 +4,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { firstValueFrom, of } from 'rxjs';
+import { CartoesNoCelular } from '../../../compartilhado/componentes/tabela/cartoes';
 import { FORMULARIO } from '../../../compartilhado/ui';
 import { fotoCompleta } from '../../../compartilhado/utilitarios/foto';
 import { mensagemDeErro } from '../../../compartilhado/utilitarios/formato';
@@ -25,12 +26,15 @@ const FOTO_CORTADA = 'A foto chegou cortada (faltou parte do arquivo). Escolha a
  */
 @Component({
   selector: 'app-ia-dormentes',
-  imports: [FormsModule, RouterLink, DatePipe, DecimalPipe, FORMULARIO],
+  // CartoesNoCelular: no celular a tabela das análises feitas vira cartões, como nas outras telas do app.
+  imports: [FormsModule, RouterLink, DatePipe, DecimalPipe, FORMULARIO, CartoesNoCelular],
   templateUrl: './ia-dormentes.html',
   styleUrl: './ia-dormentes.scss',
 })
 export class IaDormentes implements OnInit {
   readonly aba = input<Aba>('analisar');
+  /** ?analise= vindo do "Abrir" das análises feitas: o número da análise a mostrar já na aba Analisar. */
+  readonly analiseAberta = input<string | undefined>(undefined, { alias: 'analise' });
   private readonly ia = inject(Ia);
   private readonly pecas = inject(Pecas);
   private readonly destruir = inject(DestroyRef);
@@ -71,6 +75,9 @@ export class IaDormentes implements OnInit {
       Object.values(this.miniaturas()).forEach((u) => URL.revokeObjectURL(u));
     });
     this.carregarMiniaturas();
+    // Veio do "Abrir" das análises feitas: busca a análise e mostra com a foto guardada (a tela nova nasce vazia, por isso o número vai no endereço).
+    const id = Number(this.analiseAberta());
+    if (id) this.ia.buscar(id).subscribe({ next: (a) => this.mostrar(a, true), error: (e) => this.erro.set(mensagemDeErro(e)) });
   }
 
   /**
@@ -154,9 +161,6 @@ export class IaDormentes implements OnInit {
     this.enviando.set(true);
     this.ia.lerDeNovo(a.id).subscribe({ next: (n) => this.mostrar(n, false), error: (e) => { this.enviando.set(false); this.erro.set(mensagemDeErro(e)); } });
   }
-
-  /** Abre uma análise do histórico na aba Analisar. */
-  protected abrir(a: AnaliseIaDto): void { this.mostrar(a, true); }
 
   /** Mostra a análise e a foto guardada; em processamento e na fila, pergunta de novo a cada 5 s até concluir. */
   private mostrar(a: AnaliseIaDto, trocarFoto: boolean): void {
